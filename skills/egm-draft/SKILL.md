@@ -6,7 +6,7 @@ description: >-
   Drafts a design document section-by-section using the concepts brief from
   egm-brainstorm (or user notes). This is the second step in the Elephant-Goldfish (EGM)
   feature flow. Use when you are ready to write a design doc after aligning on
-  requirements + solution.
+  requirements and solution, or invoke with "plan <design path>" for detailed implementation planning.
 metadata:
   logo: assets/icon.svg
 ---
@@ -63,7 +63,7 @@ the aligned problem and requirements from the brainstorm phase.
     strictly one question (`len(questions) == 1`), be the sole tool call in the
     turn, and provide clear, action-oriented options without `(Recommended)`
     prefixes.
-13. **Author Decides Architecture**: When a design decision has more than one
+13. **Author Decides Architecture**: For choices that affect agreed behaviour, external contracts, or binding constraints, involve the author. Leave internal implementation choices to the implementer. When such a design decision has more than one
     defensible answer (e.g., data model, component boundaries, storage,
     protocols), present up to three options, each with its mechanism,
     trade-offs, and the conditions under which it fails, and ask the author to
@@ -79,6 +79,21 @@ the aligned problem and requirements from the brainstorm phase.
     `docs/designs/<feature_name>.md`, `concepts_brief.md`, or
     `discussion_summary.md`). If omitted, the skill defaults to consuming
     predecessor context (e.g., `concepts_brief.md` or `discussion_summary.md`).
+
+## Explicit planning command
+
+For `egm-draft plan <design path>`, run this operation instead of the design
+drafting steps below. If the design path or checkout is unavailable, ask for it.
+Read the design and inspect the relevant code and existing tests in the checkout.
+If a choice would change an acceptance criterion or constraint, ask the author
+to resolve it before writing the plan.
+
+Write a sibling `<design-stem>-plan.md` beginning with
+`## Detailed Implementation Plan`. Link back to the design, list the intended
+changes by repository-relative file, group them into implementable steps and
+map verification to the acceptance criteria. When refreshing a plan, preserve
+the author's edits and reconcile it with the current checkout. Return the plan
+path. The user may review it with `egm-review` using `Step: implementation`.
 
 ## Execution Workflow
 
@@ -186,20 +201,12 @@ this strict generation order:
     clickable link or path to `design_draft.md`, and present the Section
     Approval Gate for `Overview & Goals`.
 
-### Step 3: Draft Technical Plan
+### Step 3: Draft User Stories and Acceptance Criteria
 
-1.  **Synthesize Architecture**: Review the proposed high-level architecture and
-    solution from the ingested context.
-2.  **Draft Plan**: Describe the proposed changes in clear prose. Identify new
-    components, modified files, and API changes. Include text-based block
-    diagrams (e.g., ASCII or Mermaid) to illustrate data flow.
-3.  **Update Draft Artifact (MANDATORY)**: Update `design_draft.md` to
-    append/insert the "Technical Plan" section using your file-writing tool.
-4.  **Notify & Verify (No Chat Dumps)**: You are **STRICTLY FORBIDDEN** from
-    printing the technical plan in the chat. Notify the user in conversational
-    chat text that the Technical Plan has been added, provide a clickable link
-    or path to `design_draft.md`, and present the Section Approval Gate for
-    `Technical Plan`.
+Describe who needs the change, what they want to accomplish and why. For each
+story, use an observable example to show when the need is met. Include failure
+or boundary cases where the expected outcome matters. Save the stories and
+criteria in `design_draft.md` and present the Section Approval Gate.
 
 ### Step 4: Draft Alternatives
 
@@ -223,34 +230,12 @@ this strict generation order:
     link or path to `design_draft.md`, and present the Section Approval Gate for
     `Alternatives Considered`.
 
-### Step 5: Draft Implementation
+### Step 5: Record Constraints and Open Questions
 
-Draft a detailed implementation plan that focuses on how to implement the
-feature. This plan must be detailed. You should ask questions and add enough
-detail so that with the plan alone you can implement it without having to make
-any impactful decisions. Follow these guidelines:
-
-1.  **Single Implementation List**: List everything that needs to happen in one
-    unified section.
-2.  **Enumerate Files**: List EVERY file that will be changed, created, or
-    deleted. Include any documentation, schema, config, proto, or testing files
-    that should be updated. You MUST include a reference to every file touched
-    by the plan.
-3.  **Rationale**: Every file must be accompanied with a rationale explaining
-    *what* will change and *why* the change is necessary.
-4.  **Format Links**: Provide full paths to files if known, or clear basenames,
-    using relative paths (e.g., `./sub/README.md` or `../sibling/README.md`) for
-    intra-package and sibling documentation links.
-5.  **NO CODE**: Do not generate actual implementation code in this design
-    draft. Pseudocode, APIs, or schemas are allowed.
-6.  **Update Draft Artifact (MANDATORY)**: Update `design_draft.md` to
-    append/insert this "Detailed Implementation" section using your file-writing
-    tool.
-7.  **Notify & Verify (No Chat Dumps)**: You are **STRICTLY FORBIDDEN** from
-    printing the implementation plan in the chat. Notify the user in
-    conversational chat text that the Detailed Implementation Plan has been
-    added, provide a clickable link or path to `design_draft.md`, and present
-    the Section Approval Gate for `Detailed Implementation`.
+Capture consequential decisions, their reasons and unresolved questions that
+affect the expected behaviour or feasibility. Use the Section Approval Gate
+for new material. If earlier sections already cover these points, proceed to
+finalization. Leave file lists, internal APIs and task breakdowns for planning.
 
 ### Step 6: Write Design Document Finalization
 

@@ -139,7 +139,7 @@ scenarios:
     system_prompt:
       skill_file: "skills/egm-brainstorm/SKILL.md"
     turns:
-      - user_input: "We completed the 7-lens Goldfish brainstorm on high-throughput durable event streaming. Inventive Catalyst reported a contradiction between write latency and persistent disk durability, suggesting Preliminary Action (cache warming and pre-allocated buffers) with secondary trade-offs in idle memory consumption. Format the ## Analysis section of concepts_brief.md."
+      - user_input: "We completed the six-lens Goldfish brainstorm on high-throughput durable event streaming. Inventive Catalyst reported a contradiction between write latency and persistent disk durability, suggesting Preliminary Action (cache warming and pre-allocated buffers) with secondary trade-offs in idle memory consumption. Format the ## Analysis section of concepts_brief.md."
         assertions:
           - type: "required_pattern"
             pattern: "(?is)^(?=.*\\bcontradiction)(?=.*Preliminary Action)(?=.*trade-?offs?)"

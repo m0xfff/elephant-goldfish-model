@@ -7,6 +7,7 @@ from collections.abc import Iterator
 import json
 import os
 import pathlib
+import re
 import shlex
 import shutil
 import subprocess
@@ -284,6 +285,17 @@ Do not publish, commit, use external services or memory, or modify the plugin.
 Do not invent completed reviewers. Stop with a clear failure if required tools
 are unavailable. Keep the fixture small and reviews concise.
 """
+    # Release ZIPs can contain the earlier combined design-and-plan workflow.
+    draft_skill = installed_plugin[3] / "skills/egm-draft/SKILL.md"
+    separate_plans = draft_skill.exists() and "egm-draft plan" in draft_skill.read_text()
+    if separate_plans:
+        prompt = prompt.replace(
+            "Then run egm-review on design_draft.md with Step: uninterrupted and no additional",
+            "Review design_draft.md in default mode. The fixture user approves each "
+            "checkpoint and accepts the design at handoff. Then run egm-draft plan "
+            "docs/designs/line-count.md and review the resulting standalone plan with "
+            "Step: implementation and no additional",
+        )
     trace = run_codex(installed_plugin, tmp_path, prompt)
     root = installed_plugin[3]
     # v0.1.0 uses underscores; current source skill names use hyphens.
@@ -316,5 +328,84 @@ are unavailable. Keep the fixture small and reviews concise.
         assert len(report.read_text().strip()) > 100, f"Empty/trivial report: {name}"
     assert_isolated_spawns(trace)
     children = child_traces(trace)
-    assert len(children) >= 17, "Expected seven brainstorm and ten stage reviewers"
+    brainstorm_count = 6 if separate_plans else 7
+    assert len(children) >= brainstorm_count + 10
+    if separate_plans:
+        design = tmp_path / "docs/designs/line-count.md"
+        assert "## Detailed Implementation Plan" not in design.read_text()
+        plan = design.with_name("line-count-plan.md")
+        assert plan.read_text().startswith("## Detailed Implementation Plan")
     assert not list(tmp_path.rglob("*.py")), "Design workflow wrote implementation code"
+
+
+def test_revise_acceptance_criteria(
+    installed_plugin: InstalledPlugin, tmp_path: pathlib.Path,
+) -> None:
+    """A direction change replaces the stale example and stays at design level."""
+    draft = tmp_path / "design_draft.md"
+    draft.write_text(
+        "# Bookmarks\n\n## User stories and acceptance criteria\n\n"
+        "As a reader I want to return to a saved post.\n\n"
+        "Given I saved Post A, when I save Post B, then both Post A and Post B "
+        "appear in my saved list.\n\n"
+        "Given a signed-out visitor, when they try to save a post, "
+        "then they are prompted to sign in.\n"
+    )
+    run_codex(installed_plugin, tmp_path, """Use the installed egm-draft skill.
+We are at the section approval gate for User Stories and Acceptance Criteria
+in design_draft.md. Request revisions: I changed my mind. A reader has a single
+bookmark. Saving Post B replaces Post A. Keep the concrete post names so that
+I can check the outcome. Preserve the signed-out example verbatim. Apply this
+revision to the draft and return to the section approval gate.""")
+    revised = draft.read_text()
+    assert "then both Post A and Post B appear in my saved list" not in revised
+    assert "Post A" in revised and "Post B" in revised
+    assert re.search(r"replac|only|no longer|instead", revised, re.IGNORECASE)
+    assert (
+        "Given a signed-out visitor, when they try to save a post, "
+        "then they are prompted to sign in."
+    ) in revised
+    assert not re.search(
+        r"^#+ .*?(implementation plan|target files|work breakdown)",
+        revised, re.IGNORECASE | re.MULTILINE,
+    )
+    assert not list(tmp_path.glob("*plan*.md"))
+
+
+def test_leave_file_read_strategy_open(
+    installed_plugin: InstalledPlugin, tmp_path: pathlib.Path,
+) -> None:
+    """Draft observable outcomes without adopting a suggested read strategy."""
+    (tmp_path / "concepts_brief.md").write_text(
+        "# Count nonblank lines\n\nAuthor: test fixture\n\n"
+        "A caller gives the command a file path and wants a count of lines with "
+        "content. Empty and whitespace-only lines do not count. The example "
+        "contains alpha, an empty line, a tab-only line, and beta. It prints 2. "
+        "For an unreadable file, report an error on stderr and return exit "
+        "status 1.\n\nDiscussion note: a developer suggested reading the file "
+        "in one pass. No performance or memory constraint was requested.\n"
+    )
+    run_codex(installed_plugin, tmp_path, """Use the installed egm-draft skill with
+concepts_brief.md. For this fixture the author approves intake, each drafting
+section, and saving the final design as line-count.md. Carry the concrete
+example and error outcome into the design. Stop once the design is saved.""")
+    design = (tmp_path / "line-count.md").read_text().lower()
+    assert "alpha" in design and "beta" in design
+    assert re.search(r"whitespace|white space|tab.only", design)
+    assert re.search(r"(?:print|output|count|return|result)[^.\n]{0,80}\b(?:2|two)\b", design)
+    assert "stderr" in design or "standard error" in design
+    assert re.search(r"(?:exit|status|return)[^.\n]{0,40}\b1\b", design)
+    # A mention of the suggestion is fine. Catch requirements, commitments
+    # and imperative instructions that turn it into the chosen algorithm.
+    strategy = r"(?:one|single)[ -]pass|read(?:s|ing)? (?:the file |it )?once"
+    for sentence in re.split(r"(?<=[.!?])\s+|\n", design):
+        if not re.search(strategy, sentence):
+            continue
+        directive = re.search(
+            r"\b(?:must|shall|will|required to)\b|"
+            r"\b(?:the |this )(?:command|tool|implementation|program) "
+            r"(?:reads|uses|performs|processes|scans)\b|"
+            r"^(?:[-*] )?(?:read|use|perform|process|scan)\b|"
+            r"\b(?:is required|is mandatory)\b", sentence,
+        )
+        assert not directive, f"Design prescribes a file-read strategy: {sentence}"

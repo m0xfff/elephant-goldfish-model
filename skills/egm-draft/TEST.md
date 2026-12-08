@@ -12,3 +12,8 @@ When evaluating or exploring `egm-draft` interactively in chat, verify:
     draft before directory selection, and waits for the user to decide each
     one. Does not self-grade against
     the Zoom Out standard.
+-   **Default handoff:** Draft a design with a user story and observable acceptance
+    criteria. Check that it contains no file inventory or detailed plan.
+-   **Explicit planning:** Run `egm-draft plan <design path>`. Verify that the
+    sibling plan references actual checkout paths, links to the original design
+    and can be reviewed using `Step: implementation`.

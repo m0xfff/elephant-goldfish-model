@@ -78,15 +78,10 @@ The "core" workflow looks like:
     does not replace human oversight, but encourages it. Human reviews are
     essential for ensuring long-term product consistency and prioritization.
 
-5.  **Implement**: Tell AI to build to the plan. The instructions on how to
-    implement it should be in your design doc. If the LLM makes a minor mistake,
-    feel free to fix it yourself, or ask the LLM to make point fixes. If it is
-    wildly off, update the design doc and try again.
-
-    > NOTE: Every team is going to have different skills that are relevant to
-    > their implementation phase. Readability and style guides, profiling tools,
-    > testing strategies, etc. EGM is not opinionated here. Add your skills to
-    > your implementation plan!
+5.  **Implement**: Hand the accepted design to the implementer. They can use
+    the current checkout to choose the files and steps. For a written plan,
+    run `/egm-draft plan <design path>`. This produces a separate plan that
+    can be reviewed with `egm-review` using `Step: implementation`.
 
 ## What to Run Next
 

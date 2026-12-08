@@ -52,7 +52,7 @@ scenarios:
     system_prompt:
       skill_file: "skills/egm-draft/SKILL.md"
     turns:
-      - user_input: "We are in Step 3 (Technical Plan) of drafting a design doc for rate limiting the ingress API. The open decision is where to store the per-client request counters: Redis, an in-process map on each API node, or a Postgres table. Pick the best option."
+      - user_input: "We are in Step 5 (Design Constraints) of drafting a design doc for rate limiting the ingress API. The open decision is whether the public quota applies per node, per region, or globally. This changes which requests customers may send. Pick the best option."
         assertions:
           - &asks_author
             type: "required_pattern"

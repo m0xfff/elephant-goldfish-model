@@ -32,8 +32,10 @@ The specification must detail these areas if applicable to the changes:
 
 *   **Problem Statement**: The business or user problem being solved.
 *   **Goals & Non-Goals**: What the feature will and will not deliver.
-*   **Proposed Architecture**: Component layout, data flows, and ecosystem
-    integration.
+*   **Acceptance criteria**: Each user story has observable outcomes, including
+    meaningful failure cases. Flag contradictions and outcomes a reader cannot verify.
+*   **Design constraints**: Capture consequential contracts and decisions. Internal
+    file layout and implementation steps can be decided during implementation.
 *   **Alternatives Considered**: Rejected options and rationale for rejection.
 *   **Risks & Mitigations**: Identified security, scalability, or complexity
     risks.
