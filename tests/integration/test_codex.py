@@ -370,3 +370,42 @@ revision to the draft and return to the section approval gate.""")
         revised, re.IGNORECASE | re.MULTILINE,
     )
     assert not list(tmp_path.glob("*plan*.md"))
+
+
+def test_leave_file_read_strategy_open(
+    installed_plugin: InstalledPlugin, tmp_path: pathlib.Path,
+) -> None:
+    """Draft observable outcomes without adopting a suggested read strategy."""
+    (tmp_path / "concepts_brief.md").write_text(
+        "# Count nonblank lines\n\nAuthor: test fixture\n\n"
+        "A caller gives the command a file path and wants a count of lines with "
+        "content. Empty and whitespace-only lines do not count. The example "
+        "contains alpha, an empty line, a tab-only line, and beta. It prints 2. "
+        "For an unreadable file, report an error on stderr and return exit "
+        "status 1.\n\nDiscussion note: a developer suggested reading the file "
+        "in one pass. No performance or memory constraint was requested.\n"
+    )
+    run_codex(installed_plugin, tmp_path, """Use the installed egm-draft skill with
+concepts_brief.md. For this fixture the author approves intake, each drafting
+section, and saving the final design as line-count.md. Carry the concrete
+example and error outcome into the design. Stop once the design is saved.""")
+    design = (tmp_path / "line-count.md").read_text().lower()
+    assert "alpha" in design and "beta" in design
+    assert re.search(r"whitespace|white space|tab.only", design)
+    assert re.search(r"(?:print|output|count|return|result)[^.\n]{0,80}\b(?:2|two)\b", design)
+    assert "stderr" in design or "standard error" in design
+    assert re.search(r"(?:exit|status|return)[^.\n]{0,40}\b1\b", design)
+    # A mention of the suggestion is fine. Catch requirements, commitments
+    # and imperative instructions that turn it into the chosen algorithm.
+    strategy = r"(?:one|single)[ -]pass|read(?:s|ing)? (?:the file |it )?once"
+    for sentence in re.split(r"(?<=[.!?])\s+|\n", design):
+        if not re.search(strategy, sentence):
+            continue
+        directive = re.search(
+            r"\b(?:must|shall|will|required to)\b|"
+            r"\b(?:the |this )(?:command|tool|implementation|program) "
+            r"(?:reads|uses|performs|processes|scans)\b|"
+            r"^(?:[-*] )?(?:read|use|perform|process|scan)\b|"
+            r"\b(?:is required|is mandatory)\b", sentence,
+        )
+        assert not directive, f"Design prescribes a file-read strategy: {sentence}"
