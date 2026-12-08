@@ -112,7 +112,17 @@ Opt-in integration tests run the live candidate through a temporary Codex market
 EGM_CODEX_LIVE=1 pytest tests/integration/test_codex.py -v
 ```
 
-Tests verify candidate installation, fresh-context reviewer isolation, and workflow artifacts.
+For a quicker behaviour check, run only the revision fixture:
+
+```sh
+EGM_CODEX_LIVE=1 pytest tests/integration/test_codex.py::test_revise_acceptance_criteria
+```
+
+It starts at the draft approval gate, changes a bookmark requirement, and checks
+the saved Markdown for the replacement outcome, the existing signed-out example,
+and unintended implementation planning. Each live run uses Codex model quota.
+
+The full suite verifies candidate installation, fresh-context reviewer isolation, and workflow artifacts.
 Each test runs with an authenticated Codex CLI in an isolated sandbox.
 See [Codex integration](docs/codex.md).
 

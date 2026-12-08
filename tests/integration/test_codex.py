@@ -7,6 +7,7 @@ from collections.abc import Iterator
 import json
 import os
 import pathlib
+import re
 import shlex
 import shutil
 import subprocess
@@ -335,3 +336,37 @@ are unavailable. Keep the fixture small and reviews concise.
         plan = design.with_name("line-count-plan.md")
         assert plan.read_text().startswith("## Detailed Implementation Plan")
     assert not list(tmp_path.rglob("*.py")), "Design workflow wrote implementation code"
+
+
+def test_revise_acceptance_criteria(
+    installed_plugin: InstalledPlugin, tmp_path: pathlib.Path,
+) -> None:
+    """A direction change replaces the stale example and stays at design level."""
+    draft = tmp_path / "design_draft.md"
+    draft.write_text(
+        "# Bookmarks\n\n## User stories and acceptance criteria\n\n"
+        "As a reader I want to return to a saved post.\n\n"
+        "Given I saved Post A, when I save Post B, then both Post A and Post B "
+        "appear in my saved list.\n\n"
+        "Given a signed-out visitor, when they try to save a post, "
+        "then they are prompted to sign in.\n"
+    )
+    run_codex(installed_plugin, tmp_path, """Use the installed egm-draft skill.
+We are at the section approval gate for User Stories and Acceptance Criteria
+in design_draft.md. Request revisions: I changed my mind. A reader has a single
+bookmark. Saving Post B replaces Post A. Keep the concrete post names so that
+I can check the outcome. Preserve the signed-out example verbatim. Apply this
+revision to the draft and return to the section approval gate.""")
+    revised = draft.read_text()
+    assert "then both Post A and Post B appear in my saved list" not in revised
+    assert "Post A" in revised and "Post B" in revised
+    assert re.search(r"replac|only|no longer|instead", revised, re.IGNORECASE)
+    assert (
+        "Given a signed-out visitor, when they try to save a post, "
+        "then they are prompted to sign in."
+    ) in revised
+    assert not re.search(
+        r"^#+ .*?(implementation plan|target files|work breakdown)",
+        revised, re.IGNORECASE | re.MULTILINE,
+    )
+    assert not list(tmp_path.glob("*plan*.md"))
