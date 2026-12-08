@@ -284,6 +284,17 @@ Do not publish, commit, use external services or memory, or modify the plugin.
 Do not invent completed reviewers. Stop with a clear failure if required tools
 are unavailable. Keep the fixture small and reviews concise.
 """
+    # Release ZIPs can contain the earlier combined design-and-plan workflow.
+    draft_skill = installed_plugin[3] / "skills/egm-draft/SKILL.md"
+    separate_plans = draft_skill.exists() and "egm-draft plan" in draft_skill.read_text()
+    if separate_plans:
+        prompt = prompt.replace(
+            "Then run egm-review on design_draft.md with Step: uninterrupted and no additional",
+            "Review design_draft.md in default mode. The fixture user approves each "
+            "checkpoint and accepts the design at handoff. Then run egm-draft plan "
+            "docs/designs/line-count.md and review the resulting standalone plan with "
+            "Step: implementation and no additional",
+        )
     trace = run_codex(installed_plugin, tmp_path, prompt)
     root = installed_plugin[3]
     # v0.1.0 uses underscores; current source skill names use hyphens.
@@ -316,5 +327,11 @@ are unavailable. Keep the fixture small and reviews concise.
         assert len(report.read_text().strip()) > 100, f"Empty/trivial report: {name}"
     assert_isolated_spawns(trace)
     children = child_traces(trace)
-    assert len(children) >= 17, "Expected seven brainstorm and ten stage reviewers"
+    brainstorm_count = 6 if separate_plans else 7
+    assert len(children) >= brainstorm_count + 10
+    if separate_plans:
+        design = tmp_path / "docs/designs/line-count.md"
+        assert "## Detailed Implementation Plan" not in design.read_text()
+        plan = design.with_name("line-count-plan.md")
+        assert plan.read_text().startswith("## Detailed Implementation Plan")
     assert not list(tmp_path.rglob("*.py")), "Design workflow wrote implementation code"

@@ -50,41 +50,32 @@ resolved.
 *   **Question 1**: [Description of technical unknown or open question]
 *   **Question 2**: [Description of technical unknown or open question]
 
-## Critical User Journeys (CUJs)
+## User stories and acceptance criteria
 
 <!--
-Define the end-to-end user journeys this design enables. Each CUJ must contain:
+For each story identify the user, their goal and why it matters. Give observable examples:
 
 1. Given: Preconditions, starting state, and environment configurations.
 2. When: The trigger, user action, or system event.
 3. Then: The expected outcome, verification criteria, and postconditions.
 -->
 
-### CUJ 1: [Journey Title]
+### Story 1: [Journey Title]
 
 *   **Given**: [Preconditions]
 *   **When**: [Actions]
 *   **Then**: [Expected Outcomes]
 
-### CUJ 2: [Journey Title]
+### Story 2: [Journey Title]
 
 *   **Given**: [Preconditions]
 *   **When**: [Actions]
 *   **Then**: [Expected Outcomes]
 
-## Technical Plan (Architecture)
+## Design constraints and decisions
 
-<!-- Detail the high-level design, architectural choices, system data flows, and
-component interactions. Include ASCII or Mermaid diagrams to clearly model the
-relationships.
--->
-
-[Explain your architectural choices, data structures, and system component
-mapping here.]
-
-```text
-[Optional ASCII Architecture Diagram]
-```
+[Record the constraints an implementation must satisfy and why they matter.
+Include external contracts and consequential trade-offs where applicable.]
 
 ## Alternatives Considered
 
@@ -133,42 +124,6 @@ discussion. Optional. If none were provided omit this section.-->
 provided omit this section.-->
 
 *   **The idea**: What could be improved?
-
---------------------------------------------------------------------------------
-
-## Detailed Implementation Plan
-
-<!-- Specify exactly which files must be created or modified. Do not use vague
-language or TBDs.
--->
-
-### Target Files to Create/Modify
-
-#### 1. `[File Path 1]` ([Create | Modify])
-
-*   **Type / Scope**: [e.g., Python Service, C++ Library, TypeScript Module, Build
-    Configuration]
-*   **Proposed Changes**: [Describe the new APIs, class/function signatures, or
-    behavioral logic here. Focus on the minimal required details for
-    implementation.]
-
-#### 2. `[File Path 2]` ([Create | Modify])
-
-*   **Type / Scope**: [e.g., Unit Test, E2E Test Driver]
-*   **Proposed Changes**: [Describe the test coverage, expected test cases, or
-    mock assertions.]
-
-### Verification Plan
-
-<!-- Specify what unit, integration, or manual tests must pass to validate the
-implementation. What metrics should be measured to verify success?
--->
-
-*   **Compilation/Build**: [e.g., `npm run build`, `cargo build`, `make`]
-*   **Unit Tests**: [e.g., `pytest`, `npm test`, `cargo test`]
-*   **Static Analysis & Linting**: [e.g., `eslint`, `ruff check`, `golangci-lint`]
-*   **Test Coverage Requirement**: [e.g., 85%+ branch coverage]
-*   **E2E/Integration**: [e.g., Integration test command or automated eval runner]
 
 --------------------------------------------------------------------------------
 

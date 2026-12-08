@@ -5,13 +5,14 @@ description: Review a software design with independent reviewers.
 
 ## What it does
 
-Fresh reviewers read your design document in five stages. The stages check these items in order:
+Fresh reviewers read your design document in four stages by default. The stages check these items in order:
 
 1. The overall approach.
 2. How clear the document is to a new reader.
 3. The design decisions.
 4. The overall approach again, after your changes.
-5. Whether someone can build from the document.
+
+Accept the design after the fourth stage to hand it to the implementer. An optional fifth stage reviews an implementation plan.
 
 You choose how the review runs:
 

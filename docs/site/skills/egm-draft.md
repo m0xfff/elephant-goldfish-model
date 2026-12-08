@@ -5,7 +5,7 @@ description: Turn a brief or notes into a design document.
 
 ## What it does
 
-The assistant writes a software design document one section at a time. It covers the problem and goals, the technical plan, the alternatives, and the implementation steps. It stops after each section for your feedback.
+The assistant writes a software design document one section at a time. It covers the problem and goals, user stories, acceptance criteria, alternatives, and constraints. It stops after each section for your feedback.
 
 ## When to use it
 
@@ -13,7 +13,7 @@ Use Draft after [Brainstorm](/skills/egm-brainstorm), or when you already have n
 
 ## What you get
 
-A design document in `design_draft.md`. Continue to [Review](/skills/egm-review) when the document is complete.
+A design document in `design_draft.md`. Continue to [Review](/skills/egm-review) when the document is complete. To produce a separate file-by-file plan later, run `/egm-draft plan <design path>`.
 
 ## Example
 
